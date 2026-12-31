@@ -86,6 +86,7 @@ done
 grep -q 'gh pr create' <<<"$seg" || exit 0
 vpr="$(python3 -c 'import json,sys;print((json.load(open(sys.argv[1])).get("commands") or {}).get("verify_pr") or "")' "$dir/.claude/cgamja.json" 2>/dev/null)"
 [ -n "$vpr" ] || exit 0
-out="$(cd "$dir" && bash -c "$vpr" 2>&1)" && exit 0
+# 이미 통과한 커밋이면 다시 돌리지 않는다(scripts/verify_pr.sh)
+out="$(bash "$(dirname "$0")/../scripts/verify_pr.sh" "$dir" 2>&1)" && exit 0
 deny "[verify_pr] \`$vpr\` 실패 — PR 전에 고친다(adr/0041). 마지막 20줄:
 $(printf '%s' "$out" | tail -20)"
